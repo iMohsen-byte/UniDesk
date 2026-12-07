@@ -203,33 +203,96 @@ def submit_ticket():
     return render_template("submit.html")
 
 
+
 @app.route("/dashboard")
 @login_required
 def dashboard():
 
+    search = request.args.get("search", "").strip()
+    status = request.args.get("status", "")
+    priority = request.args.get("priority", "")
+    category = request.args.get("category", "")
+
+    allowed_statuses = [
+        "Open", "In Progress", "Resolved"
+    ]
+
+    query = "SELECT * FROM tickets WHERE 1=1"
+    params = []
+
+    # Search tickets
+    if search:
+        keyword = f"%{search}%"
+
+        query += """
+            AND (
+                printf('UD-%04d', id) LIKE ?
+                OR name LIKE ?
+                OR email LIKE ?
+                OR department LIKE ?
+                OR room LIKE ?
+                OR description LIKE ?
+                OR category LIKE ?
+            )
+        """
+
+        params.extend([keyword] * 7)
+
+    # Filter by status
+    if status in allowed_statuses:
+        query += " AND status = ?"
+        params.append(status)
+
+    # Filter by priority
+    if priority in PRIORITIES:
+        query += " AND priority = ?"
+        params.append(priority)
+
+    # Filter by category
+    if category in CATEGORIES:
+        query += " AND category = ?"
+        params.append(category)
+
+    query += " ORDER BY id DESC"
+
     with sqlite3.connect(DATABASE) as conn:
         conn.row_factory = sqlite3.Row
 
-        tickets = conn.execute("""
-            SELECT * FROM tickets
-            ORDER BY id DESC
-        """).fetchall()
+        tickets = conn.execute(
+            query, params
+        ).fetchall()
+
+        all_tickets = conn.execute(
+            "SELECT status FROM tickets"
+        ).fetchall()
 
     stats = {
-        "total": len(tickets),
-        "open": sum(t["status"] == "Open" for t in tickets),
+        "total": len(all_tickets),
+        "open": sum(
+            t["status"] == "Open"
+            for t in all_tickets
+        ),
         "in_progress": sum(
-            t["status"] == "In Progress" for t in tickets
+            t["status"] == "In Progress"
+            for t in all_tickets
         ),
         "resolved": sum(
-            t["status"] == "Resolved" for t in tickets
+            t["status"] == "Resolved"
+            for t in all_tickets
         )
     }
 
     return render_template(
         "dashboard.html",
         tickets=tickets,
-        stats=stats
+        stats=stats,
+        search=search,
+        selected_status=status,
+        selected_priority=priority,
+        selected_category=category,
+        categories=CATEGORIES,
+        priorities=PRIORITIES,
+        statuses=allowed_statuses
     )
 
 

@@ -64,6 +64,116 @@
 
         </div>
 
+
+<!-- Search and filters -->
+
+<section class="filter-panel">
+
+    <h3>Search & Filters</h3>
+
+    <form method="GET"
+          action="{{ url_for('dashboard') }}">
+
+        <div class="search-field">
+
+            <label for="search">Search tickets</label>
+
+            <input type="search"
+                   id="search"
+                   name="search"
+                   value="{{ search }}"
+                   maxlength="200"
+                   placeholder="Ticket ID, name, department, room...">
+
+        </div>
+
+        <div class="filter-grid">
+
+            <div>
+                <label for="filter-status">Status</label>
+
+                <select id="filter-status" name="status">
+
+                    <option value="">All statuses</option>
+
+                    {% for status in statuses %}
+
+                        <option value="{{ status }}"
+                            {% if selected_status == status %}
+                                selected
+                            {% endif %}>
+                            {{ status }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div>
+                <label for="filter-priority">Priority</label>
+
+                <select id="filter-priority" name="priority">
+
+                    <option value="">All priorities</option>
+
+                    {% for priority in priorities %}
+
+                        <option value="{{ priority }}"
+                            {% if selected_priority == priority %}
+                                selected
+                            {% endif %}>
+                            {{ priority }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div>
+                <label for="filter-category">Category</label>
+
+                <select id="filter-category" name="category">
+
+                    <option value="">All categories</option>
+
+                    {% for category in categories %}
+
+                        <option value="{{ category }}"
+                            {% if selected_category == category %}
+                                selected
+                            {% endif %}>
+                            {{ category }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+            </div>
+
+        </div>
+
+        <div class="filter-actions">
+
+            <button type="submit">Apply Filters</button>
+
+            <a class="reset-btn"
+               href="{{ url_for('dashboard') }}">
+                Reset Filters
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+<div class="results-count">
+    Showing {{ tickets|length }} of {{ stats.total }} tickets
+</div>
+
+
         <section class="tickets-section">
 
             <h2>Recent Support Requests</h2>
@@ -137,7 +247,8 @@
             {% else %}
 
             <div class="empty-state">
-                <p>No support requests have been submitted yet.</p>
+                <p>No matching support requests found.</p>
+                <p>Try changing your search or clearing the filters.</p>
             </div>
 
             {% endfor %}
