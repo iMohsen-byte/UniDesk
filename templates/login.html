@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Technician Login | UniDesk</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>UniDesk</h1>
+        <p>University IT Support System</p>
+    </header>
+
+    <main>
+        <div class="card login-card">
+
+            <span class="tag">AUTHORIZED PERSONNEL</span>
+
+            <h2>Technician Login</h2>
+
+            <p>Sign in to manage technical support requests.</p>
+
+            {% if error %}
+                <div class="error-message">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <form method="POST">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <label for="username">Username</label>
+
+                <input type="text"
+                       id="username"
+                       name="username"
+                       autocomplete="username"
+                       placeholder="Enter your username"
+                       required>
+
+                <label for="password">Password</label>
+
+                <input type="password"
+                       id="password"
+                       name="password"
+                       autocomplete="current-password"
+                       placeholder="Enter your password"
+                       required>
+
+                <button type="submit">Sign In</button>
+
+            </form>
+
+            <a class="back-link" href="/">
+                Return to homepage
+            </a>
+
+        </div>
+    </main>
+
+    <footer>
+        UniDesk | IT Support Management System
+    </footer>
+
+</body>
+</html>

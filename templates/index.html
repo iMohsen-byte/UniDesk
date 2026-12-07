@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniDesk | IT Support</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>UniDesk</h1>
+        <p>University IT Support System</p>
+    </header>
+
+    <main>
+        <div class="card">
+            <span class="tag">IT SUPPORT PORTAL</span>
+
+            <h2>How can we help you?</h2>
+
+            <p>
+                Submit a technical support request
+                and get assistance from your IT team.
+            </p>
+
+            <a class="btn" href="{{ url_for('submit_ticket') }}">
+                Submit a Support Request
+            </a>
+
+            <button type="button" class="secondary" disabled>
+                Track My Request
+            </button>
+            <a class="back-link" href="{{ url_for('login') }}">
+                Technician Login
+            </a>
+        </div>
+    </main>
+
+    <footer>
+        UniDesk | IT Support Management System
+    </footer>
+
+</body>
+
+</html>

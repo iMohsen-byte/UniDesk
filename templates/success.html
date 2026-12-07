@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Request Submitted | UniDesk</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>UniDesk</h1>
+        <p>University IT Support System</p>
+    </header>
+
+    <main>
+        <div class="card success-card">
+
+            <div class="success-icon">&#10003;</div>
+
+            <h2>Request submitted!</h2>
+
+            <p>Your technical support request has been received.</p>
+
+            <div class="ticket-number">
+                <span>Your ticket number</span>
+
+                <h2>UD-{{ "%04d"|format(ticket_id) }}</h2>
+            </div>
+
+            <p>Status: <strong>Open</strong></p>
+
+            <a class="btn" href="/">Return to homepage</a>
+
+        </div>
+    </main>
+
+    <footer>
+        UniDesk | IT Support Management System
+    </footer>
+
+</body>
+</html>

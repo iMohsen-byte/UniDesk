@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Submit Request | UniDesk</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>UniDesk</h1>
+        <p>University IT Support System</p>
+    </header>
+
+    <main>
+        <div class="card">
+
+            <span class="tag">FACULTY SUPPORT PORTAL</span>
+
+            <h2>Submit a support request</h2>
+
+            <p>Please provide details about your technical issue.</p>
+
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <label for="name">Full name</label>
+                <input type="text" id="name" name="name" placeholder="Enter your full name" maxlength="150" required>
+
+                <label for="email">Email address</label>
+                <input type="email" id="email" name="email" placeholder="Enter your university email" maxlength="254"
+                    required>
+
+                <label for="department">Department</label>
+                <input type="text" id="department" name="department" placeholder="Enter your department" maxlength="150"
+                    required>
+
+                <label for="room">Room number</label>
+                <input type="text" id="room" name="room" placeholder="Enter your room number" maxlength="30" required>
+
+                <label for="category">Issue category</label>
+                <select id="category" name="category" required>
+                    <option value="">Select a category</option>
+                    <option>Network / Internet</option>
+                    <option>Computer / Hardware</option>
+                    <option>Printer / Scanner</option>
+                    <option>Projector / Classroom</option>
+                    <option>Software</option>
+                    <option>Account / Login</option>
+                    <option>Other</option>
+                </select>
+
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority">
+                    <option>Low</option>
+                    <option selected>Normal</option>
+                    <option>Urgent</option>
+                </select>
+
+                <label for="description">Describe your problem</label>
+                <textarea id="description" name="description" rows="5" maxlength="2000"
+                    placeholder="Please describe the technical issue..." required></textarea>
+
+                <button type="submit">
+                    Submit support request
+                </button>
+
+            </form>
+
+            <a class="back-link" href="/">Back to homepage</a>
+
+        </div>
+    </main>
+
+    <footer>
+        UniDesk | IT Support Management System
+    </footer>
+
+</body>
+
+</html>

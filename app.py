@@ -1,0 +1,270 @@
+
+
+import os
+import sqlite3
+
+from pathlib import Path
+from functools import wraps
+from datetime import timedelta
+
+from flask import (
+    Flask,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    session
+)
+
+from dotenv import load_dotenv
+from werkzeug.security import check_password_hash
+from flask_wtf.csrf import CSRFProtect
+from notifications import send_telegram_notification
+
+load_dotenv()
+
+app = Flask(__name__)
+
+app.config.update(
+    SECRET_KEY=os.environ["SECRET_KEY"],
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    PERMANENT_SESSION_LIFETIME=timedelta(hours=8)
+)
+
+csrf = CSRFProtect(app)
+
+ADMIN_USERNAME = os.environ["ADMIN_USERNAME"]
+ADMIN_PASSWORD_HASH = os.environ["ADMIN_PASSWORD_HASH"]
+
+
+DATABASE = Path(__file__).resolve().parent / "unidesk.db"
+
+CATEGORIES = [
+    "Network / Internet",
+    "Computer / Hardware",
+    "Printer / Scanner",
+    "Projector / Classroom",
+    "Software",
+    "Account / Login",
+    "Other"
+]
+
+PRIORITIES = ["Low", "Normal", "Urgent"]
+
+
+def init_db():
+    with sqlite3.connect(DATABASE) as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS tickets (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL,
+                department TEXT NOT NULL,
+                room TEXT NOT NULL,
+                category TEXT NOT NULL,
+                priority TEXT NOT NULL DEFAULT 'Normal',
+                description TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'Open',
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+
+def login_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+
+        if not session.get("logged_in"):
+            return redirect(url_for("login"))
+
+        return view(*args, **kwargs)
+
+    return wrapped_view
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+
+    if session.get("logged_in"):
+        return redirect(url_for("dashboard"))
+
+    error = None
+
+    if request.method == "POST":
+
+        username = request.form.get("username", "")
+        password = request.form.get("password", "")
+
+        if (
+            username == ADMIN_USERNAME
+            and check_password_hash(
+                ADMIN_PASSWORD_HASH, password
+            )
+        ):
+            session.clear()
+            session["logged_in"] = True
+            session.permanent = True
+
+            return redirect(url_for("dashboard"))
+
+        error = "Invalid username or password."
+
+    return render_template("login.html", error=error)
+
+
+@app.route("/logout", methods=["POST"])
+@login_required
+def logout():
+
+    session.clear()
+
+    return redirect(url_for("login"))
+
+
+
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+
+@app.route("/submit", methods=["GET", "POST"])
+def submit_ticket():
+
+    if request.method == "POST":
+
+        fields = [
+            "name", "email", "department", "room",
+            "category", "priority", "description"
+        ]
+
+        data = {
+            field: request.form.get(field, "").strip()
+            for field in fields
+        }
+
+        if not all(data.values()):
+            return "All fields are required.", 400
+
+        if data["category"] not in CATEGORIES:
+            return "Invalid category.", 400
+
+        if data["priority"] not in PRIORITIES:
+            return "Invalid priority.", 400
+
+        limits = {
+            "name": 150,
+            "email": 254,
+            "department": 150,
+            "room": 30,
+            "description": 2000
+        }
+
+        for field, limit in limits.items():
+            if len(data[field]) > limit:
+                return f"{field} is too long.", 400
+
+        with sqlite3.connect(DATABASE) as conn:
+            cursor = conn.execute("""
+                INSERT INTO tickets
+                (name, email, department, room,
+                 category, priority, description)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            """, tuple(data[field] for field in fields))
+
+            ticket_id = cursor.lastrowid
+
+        
+        message = (
+            "🔔 New IT Support Request\n\n"
+            f"Ticket: UD-{ticket_id:04d}\n"
+            f"Category: {data['category']}\n"
+            f"Priority: {data['priority']}\n"
+            "Status: Open\n\n"
+            "Sign in to your UniDesk dashboard "
+            "to view the full request."
+        )
+
+        notification_sent = send_telegram_notification(message)
+
+        if not notification_sent:
+            app.logger.warning(
+                "Notification failed for ticket %s",
+                ticket_id
+            )
+
+        return render_template(
+            "success.html",
+            ticket_id=ticket_id
+        )
+
+
+    return render_template("submit.html")
+
+
+@app.route("/dashboard")
+@login_required
+def dashboard():
+
+    with sqlite3.connect(DATABASE) as conn:
+        conn.row_factory = sqlite3.Row
+
+        tickets = conn.execute("""
+            SELECT * FROM tickets
+            ORDER BY id DESC
+        """).fetchall()
+
+    stats = {
+        "total": len(tickets),
+        "open": sum(t["status"] == "Open" for t in tickets),
+        "in_progress": sum(
+            t["status"] == "In Progress" for t in tickets
+        ),
+        "resolved": sum(
+            t["status"] == "Resolved" for t in tickets
+        )
+    }
+
+    return render_template(
+        "dashboard.html",
+        tickets=tickets,
+        stats=stats
+    )
+
+
+@app.route("/ticket/<int:ticket_id>/status", methods=["POST"])
+@login_required
+def update_status(ticket_id):
+
+    new_status = request.form.get("status")
+
+    allowed_statuses = [
+        "Open",
+        "In Progress",
+        "Resolved"
+    ]
+
+    if new_status not in allowed_statuses:
+        return "Invalid ticket status.", 400
+
+    with sqlite3.connect(DATABASE) as conn:
+
+        cursor = conn.execute("""
+            UPDATE tickets
+            SET status = ?
+            WHERE id = ?
+        """, (new_status, ticket_id))
+
+        if cursor.rowcount == 0:
+            return "Ticket not found.", 404
+
+    return redirect(url_for("dashboard"))
+
+
+
+
+init_db()
+
+if __name__ == "__main__":
+    app.run(debug=True)

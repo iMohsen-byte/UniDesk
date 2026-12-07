@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | UniDesk</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+
+    <header class="dashboard-header">
+
+        <div>
+            <h1>UniDesk</h1>
+            <p>Technician Dashboard</p>
+        </div>
+
+        <form class="logout-form" method="POST" action="{{ url_for('logout') }}">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <button type="submit" class="logout-btn">
+                Sign Out
+            </button>
+
+        </form>
+
+    </header>
+
+
+    <main class="dashboard">
+
+        <div class="dashboard-heading">
+            <h2>Support Dashboard</h2>
+            <p>Monitor and manage technical support requests.</p>
+        </div>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <span>Total Tickets</span>
+                <h2>{{ stats.total }}</h2>
+            </div>
+
+            <div class="stat-card stat-open">
+                <span>Open Tickets</span>
+                <h2>{{ stats.open }}</h2>
+            </div>
+
+            <div class="stat-card stat-progress">
+                <span>In Progress</span>
+                <h2>{{ stats.in_progress }}</h2>
+            </div>
+
+            <div class="stat-card stat-resolved">
+                <span>Resolved</span>
+                <h2>{{ stats.resolved }}</h2>
+            </div>
+
+        </div>
+
+        <section class="tickets-section">
+
+            <h2>Recent Support Requests</h2>
+
+            {% for ticket in tickets %}
+
+            <article class="ticket-card">
+
+                <div class="ticket-header">
+
+                    <strong class="ticket-id">
+                        UD-{{ "%04d"|format(ticket.id) }}
+                    </strong>
+
+                    <span class="ticket-status
+                            {{ ticket.status|lower|replace(' ', '-') }}">
+                        {{ ticket.status }}
+                    </span>
+
+                </div>
+
+                <h3>{{ ticket.category }}</h3>
+
+                <div class="ticket-info">
+                    <p><strong>Name:</strong> {{ ticket.name }}</p>
+                    <p><strong>Email:</strong> {{ ticket.email }}</p>
+                    <p><strong>Department:</strong> {{ ticket.department }}</p>
+                    <p><strong>Room:</strong> {{ ticket.room }}</p>
+                    <p><strong>Priority:</strong> {{ ticket.priority }}</p>
+                </div>
+
+                <div class="ticket-description">
+                    {{ ticket.description }}
+                </div>
+
+
+                <form class="status-form" method="POST" action="{{ url_for('update_status', ticket_id=ticket.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <label for="status-{{ ticket.id }}">
+                        Update ticket status
+                    </label>
+
+                    <div class="status-controls">
+
+                        <select id="status-{{ ticket.id }}" name="status">
+
+                            {% for status in ["Open", "In Progress", "Resolved"] %}
+
+                            <option value="{{ status }}" {% if ticket.status==status %}selected{% endif %}>
+                                {{ status }}
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        <button type="submit">Update Status</button>
+
+                    </div>
+
+                </form>
+
+
+                <div class="ticket-footer">
+                    Submitted: {{ ticket.created_at }} UTC
+                </div>
+
+            </article>
+
+            {% else %}
+
+            <div class="empty-state">
+                <p>No support requests have been submitted yet.</p>
+            </div>
+
+            {% endfor %}
+
+        </section>
+
+        <a class="back-link" href="/">Return to homepage</a>
+
+    </main>
+
+    <footer>
+        UniDesk | IT Support Management System
+    </footer>
+
+</body>
+
+</html>
