@@ -574,3 +574,100 @@ button:hover:not(:disabled) {
     }
 }
 
+/* =========================
+   Private Ticket Tracking
+   ========================= */
+
+.secondary-btn {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.secondary-btn:hover {
+    background: #cbd5e1;
+}
+
+.tracking-code-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 24px 0;
+}
+
+.tracking-code-box span {
+    font-size: 14px;
+    color: #475569;
+}
+
+.tracking-code-box code {
+    display: block;
+    font-size: 19px;
+    font-weight: bold;
+    color: #1e40af;
+    letter-spacing: 1px;
+    margin: 14px 0;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.tracking-code-box p {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.tracking-result {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 24px 0;
+}
+
+.timeline {
+    margin-top: 28px;
+}
+
+.timeline-step {
+    position: relative;
+    padding: 4px 0 24px 26px;
+    margin-left: 8px;
+    border-left: 2px solid #cbd5e1;
+    color: #64748b;
+}
+
+.timeline-step::before {
+    content: "";
+    position: absolute;
+    left: -7px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #cbd5e1;
+}
+
+.timeline-step.completed {
+    border-left-color: #16a34a;
+    color: #15803d;
+}
+
+.timeline-step.completed::before {
+    background: #16a34a;
+}
+
+.timeline-step:last-child {
+    border-left-color: transparent;
+    padding-bottom: 0;
+}
+
+.timeline-step p {
+    font-size: 13px;
+    margin: 6px 0 0;
+}
+
+@media (max-width: 500px) {
+    .tracking-code-box code {
+        font-size: 16px;
+    }
+}

@@ -1,5 +1,5 @@
-
-
+import secrets
+import hashlib
 import os
 import sqlite3
 
@@ -53,6 +53,7 @@ CATEGORIES = [
 PRIORITIES = ["Low", "Normal", "Urgent"]
 
 
+
 def init_db():
     with sqlite3.connect(DATABASE) as conn:
         conn.execute("""
@@ -66,9 +67,23 @@ def init_db():
                 priority TEXT NOT NULL DEFAULT 'Normal',
                 description TEXT NOT NULL,
                 status TEXT NOT NULL DEFAULT 'Open',
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                tracking_hash TEXT
             )
         """)
+
+        columns = conn.execute(
+            "PRAGMA table_info(tickets)"
+        ).fetchall()
+
+        column_names = [column[1] for column in columns]
+
+        if "tracking_hash" not in column_names:
+            conn.execute("""
+                ALTER TABLE tickets
+                ADD COLUMN tracking_hash TEXT
+            """)
+
 
 
 def login_required(view):
@@ -165,15 +180,27 @@ def submit_ticket():
             if len(data[field]) > limit:
                 return f"{field} is too long.", 400
 
+        
+        tracking_code = secrets.token_hex(8).upper()
+
+        tracking_hash = hashlib.sha256(
+            tracking_code.encode("utf-8")
+        ).hexdigest()
+
         with sqlite3.connect(DATABASE) as conn:
             cursor = conn.execute("""
                 INSERT INTO tickets
                 (name, email, department, room,
-                 category, priority, description)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-            """, tuple(data[field] for field in fields))
+                 category, priority, description,
+                 tracking_hash)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                *tuple(data[field] for field in fields),
+                tracking_hash
+            ))
 
             ticket_id = cursor.lastrowid
+
 
         
         message = (
@@ -193,10 +220,11 @@ def submit_ticket():
                 "Notification failed for ticket %s",
                 ticket_id
             )
-
+            
         return render_template(
             "success.html",
-            ticket_id=ticket_id
+            ticket_id=ticket_id,
+            tracking_code=tracking_code
         )
 
 
@@ -325,6 +353,67 @@ def update_status(ticket_id):
     return redirect(url_for("dashboard"))
 
 
+
+@app.route("/track", methods=["GET", "POST"])
+def track_ticket():
+
+    ticket = None
+    error = None
+
+    if request.method == "POST":
+
+        ticket_number = request.form.get(
+            "ticket_number", ""
+        ).strip().upper()
+
+        tracking_code = request.form.get(
+            "tracking_code", ""
+        ).strip().upper()
+
+        try:
+            if not ticket_number.startswith("UD-"):
+                raise ValueError
+
+            ticket_id = int(ticket_number[3:])
+
+            if not 1 <= ticket_id <= 9223372036854775807:
+                raise ValueError
+
+        except ValueError:
+            return render_template(
+                "track.html",
+                ticket=None,
+                error="Invalid ticket number or tracking code."
+            )
+
+        if len(tracking_code) == 16:
+
+            tracking_hash = hashlib.sha256(
+                tracking_code.encode("utf-8")
+            ).hexdigest()
+
+            with sqlite3.connect(DATABASE) as conn:
+                conn.row_factory = sqlite3.Row
+
+                ticket = conn.execute("""
+                    SELECT id, category, priority,
+                           status, created_at
+                    FROM tickets
+                    WHERE id = ?
+                    AND tracking_hash = ?
+                """, (
+                    ticket_id,
+                    tracking_hash
+                )).fetchone()
+
+        if ticket is None:
+            error = "Invalid ticket number or tracking code."
+
+    return render_template(
+        "track.html",
+        ticket=ticket,
+        error=error
+    )
 
 
 init_db()

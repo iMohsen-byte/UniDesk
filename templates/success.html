@@ -35,6 +35,36 @@
 
             <p>Status: <strong>Open</strong></p>
 
+<div class="tracking-code-box">
+
+    <span>Private tracking code</span>
+
+    <code>{{ tracking_code }}</code>
+
+    <p>
+        Save this code somewhere safe. You will need it
+        to track your support request.
+    </p>
+
+    <button type="button"
+            onclick="navigator.clipboard.writeText(
+                '{{ tracking_code }}'
+            ).then(() => {
+                this.textContent = 'Copied!';
+            }).catch(() => {
+                this.textContent = 'Please copy manually';
+            })">
+        Copy Tracking Code
+    </button>
+
+</div>
+
+<a class="back-link"
+   href="{{ url_for('track_ticket') }}">
+    Track My Request
+</a>
+
+
             <a class="btn" href="/">Return to homepage</a>
 
         </div>

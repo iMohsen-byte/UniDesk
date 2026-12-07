@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Track Request | UniDesk</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>UniDesk</h1>
+        <p>University IT Support System</p>
+    </header>
+
+    <main>
+        <div class="card tracking-card">
+
+            <span class="tag">FACULTY SUPPORT PORTAL</span>
+
+            <h2>Track My Request</h2>
+
+            {% if error %}
+                <div class="error-message">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            {% if ticket %}
+
+                <div class="tracking-result">
+
+                    <div class="ticket-header">
+
+                        <strong class="ticket-id">
+                            UD-{{ "%04d"|format(ticket.id) }}
+                        </strong>
+
+                        <span class="ticket-status
+                            {{ ticket.status|lower|replace(' ', '-') }}">
+                            {{ ticket.status }}
+                        </span>
+
+                    </div>
+
+                    <h3>{{ ticket.category }}</h3>
+
+                    <p>Priority: {{ ticket.priority }}</p>
+
+                    <p>Submitted: {{ ticket.created_at }} UTC</p>
+
+                    <div class="timeline">
+
+                        <div class="timeline-step completed">
+                            <strong>Request Received</strong>
+                            <p>Your support request has been registered.</p>
+                        </div>
+
+                        <div class="timeline-step
+                            {% if ticket.status in
+                                ['In Progress', 'Resolved'] %}
+                                completed
+                            {% endif %}">
+                            <strong>In Progress</strong>
+                            <p>A technician is working on your issue.</p>
+                        </div>
+
+                        <div class="timeline-step
+                            {% if ticket.status == 'Resolved' %}
+                                completed
+                            {% endif %}">
+                            <strong>Resolved</strong>
+                            <p>Your technical issue has been resolved.</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <a class="btn"
+                   href="{{ url_for('track_ticket') }}">
+                    Track Another Request
+                </a>
+
+            {% else %}
+
+                <p>
+                    Enter your ticket number and private tracking
+                    code to check your request status.
+                </p>
+
+                <form method="POST">
+
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <label for="ticket_number">
+                        Ticket number
+                    </label>
+
+                    <input type="text"
+                           id="ticket_number"
+                           name="ticket_number"
+                           placeholder="UD-0001"
+                           maxlength="30"
+                           required>
+
+                    <label for="tracking_code">
+                        Private tracking code
+                    </label>
+
+                    <input type="password"
+                           id="tracking_code"
+                           name="tracking_code"
+                           placeholder="Enter your tracking code"
+                           maxlength="16"
+                           required>
+
+                    <button type="submit">
+                        Track Request
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+            <a class="back-link" href="/">
+                Return to homepage
+            </a>
+
+        </div>
+    </main>
+
+    <footer>
+        UniDesk | IT Support Management System
+    </footer>
+
+</body>
+</html>
