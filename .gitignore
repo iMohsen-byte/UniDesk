@@ -228,3 +228,5 @@ __pycache__/
 *.db
 .env
 instance/
+# Private ticket attachments
+uploads/

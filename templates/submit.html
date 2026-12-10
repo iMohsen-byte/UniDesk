@@ -24,9 +24,15 @@
 
             <h2>Submit a support request</h2>
 
+            {% if error %}
+            <div class="error-message" role="alert">
+                {{ error }}
+            </div>
+            {% endif %}
+
             <p>Please provide details about your technical issue.</p>
 
-            <form method="POST">
+            <form method="POST" enctype="multipart/form-data">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                 <label for="name">Full name</label>
@@ -66,6 +72,29 @@
                 <textarea id="description" name="description" rows="5" maxlength="2000"
                     placeholder="Please describe the technical issue..." required></textarea>
 
+
+
+                <div class="attachment-field">
+
+                    <label for="attachment">
+                        Attach a photo or screenshot (optional)
+                    </label>
+
+                    <div class="upload-area">
+
+                        <input type="file" id="attachment" name="attachment" accept="image/jpeg,image/png,image/webp">
+
+                        <p class="upload-hint">
+                            Supported formats: JPG, PNG and WEBP.
+                            Maximum file size: 5 MB.
+                        </p>
+
+                        <img id="image-preview" class="image-preview" alt="Attachment preview" hidden>
+
+                    </div>
+
+                </div>
+
                 <button type="submit">
                     Submit support request
                 </button>
@@ -80,6 +109,58 @@
     <footer>
         UniDesk | IT Support Management System
     </footer>
+
+<script>
+    const attachmentInput = document.getElementById("attachment");
+    const imagePreview = document.getElementById("image-preview");
+
+    let previewUrl = null;
+
+    attachmentInput.addEventListener("change", function () {
+
+        const file = this.files[0];
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+        }
+
+        imagePreview.hidden = true;
+        imagePreview.removeAttribute("src");
+        this.setCustomValidity("");
+
+        if (!file) {
+            return;
+        }
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            this.setCustomValidity(
+                "Please select a JPG, PNG or WEBP image."
+            );
+            this.reportValidity();
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            this.setCustomValidity(
+                "The image must not exceed 5 MB."
+            );
+            this.reportValidity();
+            return;
+        }
+
+        previewUrl = URL.createObjectURL(file);
+        imagePreview.src = previewUrl;
+        imagePreview.hidden = false;
+
+    });
+</script>
 
 </body>
 

@@ -671,3 +671,93 @@ button:hover:not(:disabled) {
         font-size: 16px;
     }
 }
+
+
+/* =========================
+   Ticket Attachments
+   ========================= */
+
+.attachment-field {
+    margin-top: 8px;
+}
+
+.upload-area {
+    padding: 20px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.upload-area input[type="file"] {
+    padding: 8px;
+    background: transparent;
+    border: none;
+    font-size: 13px;
+}
+
+input[type="file"]::file-selector-button {
+    background: #dbeafe;
+    color: #1d4ed8;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-right: 10px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+input[type="file"]::file-selector-button:hover {
+    background: #bfdbfe;
+}
+
+.upload-hint {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.image-preview {
+    width: 100%;
+    max-height: 260px;
+    object-fit: contain;
+    border-radius: 8px;
+    margin-top: 12px;
+}
+
+.image-preview[hidden] {
+    display: none;
+}
+
+.ticket-attachment {
+    padding: 16px;
+    margin: 20px 0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.ticket-attachment h4 {
+    margin: 0 0 12px;
+}
+
+.ticket-attachment img {
+    display: block;
+    max-width: 100%;
+    max-height: 300px;
+    object-fit: contain;
+    border-radius: 8px;
+    cursor: zoom-in;
+}
+
+.ticket-attachment p {
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 0;
+}
+
+@media (max-width: 500px) {
+    .upload-area {
+        padding: 12px;
+    }
+}
+

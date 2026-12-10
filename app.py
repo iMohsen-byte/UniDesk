@@ -3,6 +3,9 @@ import hashlib
 import os
 import sqlite3
 
+from attachments import save_attachment, UPLOAD_FOLDER
+from flask import send_from_directory, abort
+
 from pathlib import Path
 from functools import wraps
 from datetime import timedelta
@@ -31,6 +34,8 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     PERMANENT_SESSION_LIFETIME=timedelta(hours=8)
 )
+
+app.config["MAX_CONTENT_LENGTH"] = 6 * 1024 * 1024
 
 csrf = CSRFProtect(app)
 
@@ -414,6 +419,33 @@ def track_ticket():
         ticket=ticket,
         error=error
     )
+
+
+@app.route("/attachments/<int:ticket_id>")
+@login_required
+def view_attachment(ticket_id):
+
+    with sqlite3.connect(DATABASE) as conn:
+        ticket = conn.execute("""
+            SELECT attachment
+            FROM tickets
+            WHERE id = ?
+        """, (ticket_id,)).fetchone()
+
+    if not ticket or not ticket[0]:
+        abort(404)
+
+    response = send_from_directory(
+        UPLOAD_FOLDER,
+        ticket[0],
+        mimetype="image/jpeg"
+    )
+
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+
+    return response
+
 
 
 init_db()
