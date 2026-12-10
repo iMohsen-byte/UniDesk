@@ -110,57 +110,57 @@
         UniDesk | IT Support Management System
     </footer>
 
-<script>
-    const attachmentInput = document.getElementById("attachment");
-    const imagePreview = document.getElementById("image-preview");
+    <script>
+        const attachmentInput = document.getElementById("attachment");
+        const imagePreview = document.getElementById("image-preview");
 
-    let previewUrl = null;
+        let previewUrl = null;
 
-    attachmentInput.addEventListener("change", function () {
+        attachmentInput.addEventListener("change", function () {
 
-        const file = this.files[0];
+            const file = this.files[0];
 
-        if (previewUrl) {
-            URL.revokeObjectURL(previewUrl);
-            previewUrl = null;
-        }
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+                previewUrl = null;
+            }
 
-        imagePreview.hidden = true;
-        imagePreview.removeAttribute("src");
-        this.setCustomValidity("");
+            imagePreview.hidden = true;
+            imagePreview.removeAttribute("src");
+            this.setCustomValidity("");
 
-        if (!file) {
-            return;
-        }
+            if (!file) {
+                return;
+            }
 
-        const allowedTypes = [
-            "image/jpeg",
-            "image/png",
-            "image/webp"
-        ];
+            const allowedTypes = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
 
-        if (!allowedTypes.includes(file.type)) {
-            this.setCustomValidity(
-                "Please select a JPG, PNG or WEBP image."
-            );
-            this.reportValidity();
-            return;
-        }
+            if (!allowedTypes.includes(file.type)) {
+                this.setCustomValidity(
+                    "Please select a JPG, PNG or WEBP image."
+                );
+                this.reportValidity();
+                return;
+            }
 
-        if (file.size > 5 * 1024 * 1024) {
-            this.setCustomValidity(
-                "The image must not exceed 5 MB."
-            );
-            this.reportValidity();
-            return;
-        }
+            if (file.size > 5 * 1024 * 1024) {
+                this.setCustomValidity(
+                    "The image must not exceed 5 MB."
+                );
+                this.reportValidity();
+                return;
+            }
 
-        previewUrl = URL.createObjectURL(file);
-        imagePreview.src = previewUrl;
-        imagePreview.hidden = false;
+            previewUrl = URL.createObjectURL(file);
+            imagePreview.src = previewUrl;
+            imagePreview.hidden = false;
 
-    });
-</script>
+        });
+    </script>
 
 </body>
 

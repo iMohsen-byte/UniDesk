@@ -59,6 +59,7 @@ PRIORITIES = ["Low", "Normal", "Urgent"]
 
 
 
+
 def init_db():
     with sqlite3.connect(DATABASE) as conn:
         conn.execute("""
@@ -73,7 +74,8 @@ def init_db():
                 description TEXT NOT NULL,
                 status TEXT NOT NULL DEFAULT 'Open',
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                tracking_hash TEXT
+                tracking_hash TEXT,
+                attachment TEXT
             )
         """)
 
@@ -88,6 +90,13 @@ def init_db():
                 ALTER TABLE tickets
                 ADD COLUMN tracking_hash TEXT
             """)
+
+        if "attachment" not in column_names:
+            conn.execute("""
+                ALTER TABLE tickets
+                ADD COLUMN attachment TEXT
+            """)
+
 
 
 
@@ -184,30 +193,51 @@ def submit_ticket():
         for field, limit in limits.items():
             if len(data[field]) > limit:
                 return f"{field} is too long.", 400
-
         
+        try:
+            attachment = save_attachment(
+                request.files.get("attachment")
+            )
+
+        except ValueError as error:
+            return render_template(
+                "submit.html",
+                error=str(error)
+            ), 400
+
         tracking_code = secrets.token_hex(8).upper()
 
         tracking_hash = hashlib.sha256(
             tracking_code.encode("utf-8")
         ).hexdigest()
 
-        with sqlite3.connect(DATABASE) as conn:
-            cursor = conn.execute("""
-                INSERT INTO tickets
-                (name, email, department, room,
-                 category, priority, description,
-                 tracking_hash)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                *tuple(data[field] for field in fields),
-                tracking_hash
-            ))
-
-            ticket_id = cursor.lastrowid
-
 
         
+        try:
+            with sqlite3.connect(DATABASE) as conn:
+                cursor = conn.execute("""
+                    INSERT INTO tickets
+                    (name, email, department, room,
+                     category, priority, description,
+                     tracking_hash, attachment)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    *tuple(data[field] for field in fields),
+                    tracking_hash,
+                    attachment
+                ))
+
+                ticket_id = cursor.lastrowid
+
+        except sqlite3.Error:
+            if attachment:
+                (UPLOAD_FOLDER / attachment).unlink(
+                    missing_ok=True
+                )
+
+            app.logger.exception("Failed to save ticket.")
+            return "Unable to save support request.", 500
+
         message = (
             "🔔 New IT Support Request\n\n"
             f"Ticket: UD-{ticket_id:04d}\n"
@@ -217,6 +247,7 @@ def submit_ticket():
             "Sign in to your UniDesk dashboard "
             "to view the full request."
         )
+
 
         notification_sent = send_telegram_notification(message)
 
